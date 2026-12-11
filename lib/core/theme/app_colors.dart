@@ -9,10 +9,11 @@ class AppColors {
   static const Color textDark = Color(0xFF1B1F3B);
   static const Color textMuted = Color(0xFF6B7280);
   static const Color link = Color(0xFF5B8DEF);
+  static const Color buttonShadow = Color(0x937E72F2);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
     colors: [primaryDark, primaryLight],
   );
 
