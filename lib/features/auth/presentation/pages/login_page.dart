@@ -134,32 +134,4 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-
-  void _showForgotPassword(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-            24, 24, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Forgot password?',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
-            const SizedBox(height: 4),
-            const Text(
-                "Enter your email and we'll send you instructions to reset your password",
-                style: TextStyle(fontSize: 12)),
-            const SizedBox(height: 16),
-            const TextField(decoration: InputDecoration(labelText: 'Email')),
-            const SizedBox(height: 24),
-            GradientButton(
-                label: 'Submit', onPressed: () => Navigator.pop(ctx)),
-          ],
-        ),
-      ),
-    );
-  }
 }
