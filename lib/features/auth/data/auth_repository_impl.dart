@@ -43,6 +43,16 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> forgotPassword(String email) async {
+    try {
+      await _dio.post('/auth/forgot-password', data: {'email': email});
+    } on DioException catch (e) {
+      if (e.error is AppException) throw e.error as AppException;
+      throw const AppException('Something went wrong.');
+    }
+  }
+
+  @override
   Future<String?> savedToken() => _storage.read(key: _tokenKey);
 
   @override

@@ -7,6 +7,8 @@ abstract class AuthRepository {
     required bool rememberMe,
   });
 
+  Future<void> forgotPassword(String email);
+
   Future<String?> savedToken();
 
   Future<void> logout();

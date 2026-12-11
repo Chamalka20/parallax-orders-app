@@ -115,7 +115,7 @@ class _LoginPageState extends State<LoginPage> {
                     GradientButton(
                         label: 'Log In', loading: loading, onPressed: _submit),
                     TextButton(
-                      onPressed: () => _showForgotPassword(context),
+                      onPressed: () => context.push('/forgot-password'),
                       child: const Text('Forgot password?',
                           style: TextStyle(color: AppColors.link)),
                     ),
