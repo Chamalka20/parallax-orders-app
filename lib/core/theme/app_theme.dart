@@ -11,14 +11,16 @@ class AppTheme {
           surface: AppColors.white,
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          centerTitle: true,
+          backgroundColor: AppColors.white,
           foregroundColor: AppColors.textDark,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
           titleTextStyle: TextStyle(
             color: AppColors.textDark,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
           ),
         ),
         inputDecorationTheme: const InputDecorationTheme(
@@ -31,3 +33,10 @@ class AppTheme {
         ),
       );
 }
+
+const cardboxShadow = BoxShadow(
+  color: Colors.black26,
+  spreadRadius: 0.5,
+  blurRadius: 2.5,
+  offset: Offset(0, 3),
+);

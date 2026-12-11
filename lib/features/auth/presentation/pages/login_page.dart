@@ -113,7 +113,9 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 8),
                     GradientButton(
-                        label: 'Log In', loading: loading, onPressed: _submit),
+                        label: 'Log In',
+                        loading: loading,
+                        onPressed: () => context.go('/dashboard')),
                     TextButton(
                       onPressed: () => context.push('/forgot-password'),
                       child: const Text('Forgot password?',

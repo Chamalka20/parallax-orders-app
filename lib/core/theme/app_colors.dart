@@ -8,7 +8,9 @@ class AppColors {
   static const Color white = Color(0xFFFFFFFF);
   static const Color textDark = Color(0xFF1B1F3B);
   static const Color textMuted = Color(0xFF6B7280);
-  static const Color link = Color(0xFF5B8DEF);
+  static const Color textMuted2 = Color(0xFF6C6868);
+  static const Color textLight = Color(0xFF979797);
+  static const Color link = Color(0xFF6ACCF5);
   static const Color buttonShadow = Color(0x937E72F2);
 
   static const LinearGradient primaryGradient = LinearGradient(
