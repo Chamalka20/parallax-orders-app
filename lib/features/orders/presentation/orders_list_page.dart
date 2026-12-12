@@ -153,6 +153,8 @@ class OrderTile extends StatelessWidget {
                   onSelected: (value) {
                     if (value == 'track') {
                       context.push('/orders/${order.id}/track');
+                    } else if (value == 'remarks') {
+                      showOrderDetailsDialog(context, order.id, initialTab: 2);
                     }
                   },
                   itemBuilder: (_) => const [

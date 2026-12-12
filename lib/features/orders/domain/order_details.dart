@@ -51,6 +51,16 @@ class OrderDetails {
   final List<HistoryEntry> invoiceHistory;
   final List<RemarkEntry> remarks;
 
+  OrderDetails withRemark(RemarkEntry remark) => OrderDetails(
+        id: id,
+        summaryLines: summaryLines,
+        merchantLines: merchantLines,
+        customerLines: customerLines,
+        orderHistory: orderHistory,
+        invoiceHistory: invoiceHistory,
+        remarks: [remark, ...remarks],
+      );
+
   /// [json] is GET /orders/{id}; remarks come from GET /orders/{id}/remarks.
   factory OrderDetails.fromJson(
       Map<String, dynamic> json, List<RemarkEntry> remarks) {

@@ -9,4 +9,11 @@ class OrderDetailsCubit extends LoadCubit<OrderDetails> {
   final String orderId;
 
   Future<void> load() => run(() => _repo.getOrderDetails(orderId));
+
+  Future<void> addRemark(String text) async {
+    final current = state;
+    if (current is! ViewLoaded<OrderDetails>) return;
+    final remark = await _repo.addRemark(orderId, text);
+    if (!isClosed) emit(ViewLoaded(current.data.withRemark(remark)));
+  }
 }

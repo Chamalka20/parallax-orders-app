@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:parallax_orders/core/utils/formatters.dart';
 import 'package:parallax_orders/features/orders/domain/order_tracking.dart';
 
 import '../../../core/network/guarded_call.dart';
@@ -42,16 +43,23 @@ class OrdersRepositoryImpl implements OrdersRepository {
       });
 
   @override
+  Future<TrackingInfo> getTracking(String orderId) => guarded(() async {
+        final res = await _dio.get('/orders/$orderId/tracking');
+        return TrackingInfo.fromJson(res.data as Map<String, dynamic>);
+      });
+
+  @override
   Future<RemarkEntry> addRemark(String orderId, String remark) =>
       guarded(() async {
         final res = await _dio
             .post('/orders/$orderId/remarks', data: {'remark': remark});
-        return RemarkEntry.fromJson(res.data as Map<String, dynamic>);
-      });
+        final body = res.data as Map<String, dynamic>;
 
-  @override
-  Future<TrackingInfo> getTracking(String orderId) => guarded(() async {
-        final res = await _dio.get('/orders/$orderId/tracking');
-        return TrackingInfo.fromJson(res.data as Map<String, dynamic>);
+        return RemarkEntry(
+          body['remarked_by'] as String,
+          remark,
+          dateTimeText(DateTime.now().toIso8601String()),
+          0,
+        );
       });
 }

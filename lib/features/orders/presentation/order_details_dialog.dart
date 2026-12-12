@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:parallax_orders/core/di/injection.dart';
+import 'package:parallax_orders/core/errors/app_exception.dart';
 import 'package:parallax_orders/core/state/view_state.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/widgets/user_avatar.dart';
@@ -11,25 +12,26 @@ import 'package:timeline_tile/timeline_tile.dart';
 // ---------------------------------------------------------------- models
 
 // ---------------------------------------------------------------- dialog
-
-Future<void> showOrderDetailsDialog(BuildContext context, String orderId) =>
+// 0 = Order History, 1 = Invoice History, 2 = General Remark
+Future<void> showOrderDetailsDialog(BuildContext context, String orderId,
+        {int initialTab = 0}) =>
     showDialog(
       context: context,
       builder: (_) => BlocProvider(
         create: (_) => sl<OrderDetailsCubit>(param1: orderId)..load(),
-        child: const _OrderDetailsLoader(),
+        child: _OrderDetailsLoader(initialTab: initialTab),
       ),
     );
 
 class _OrderDetailsLoader extends StatelessWidget {
-  const _OrderDetailsLoader();
-
+  const _OrderDetailsLoader({required this.initialTab});
+  final int initialTab;
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<OrderDetailsCubit, ViewState<OrderDetails>>(
         builder: (context, state) => switch (state) {
           ViewLoaded<OrderDetails>(:final data) =>
-            OrderDetailsDialog(order: data),
+            OrderDetailsDialog(order: data, initialTab: initialTab),
           ViewFailure<OrderDetails>(:final message) => AlertDialog(
               content: Text(message),
               actions: [
@@ -54,9 +56,11 @@ class _OrderDetailsLoader extends StatelessWidget {
 }
 
 class OrderDetailsDialog extends StatefulWidget {
-  const OrderDetailsDialog({super.key, required this.order});
+  const OrderDetailsDialog(
+      {super.key, required this.order, this.initialTab = 0});
 
   final OrderDetails order;
+  final int initialTab;
 
   @override
   State<OrderDetailsDialog> createState() => _OrderDetailsDialogState();
@@ -67,6 +71,17 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
 
   int _tab = 0;
   final _tabsKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = widget.initialTab;
+    if (widget.initialTab != 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _tabsKey.currentContext != null) _scrollToTabs();
+      });
+    }
+  }
 
   void _scrollToTabs() => Scrollable.ensureVisible(
         _tabsKey.currentContext!,
@@ -278,7 +293,20 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
       );
 
   Widget _remarks(List<RemarkEntry> remarks) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: _openAddRemark,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Add remark'),
+            ),
+          ),
+          const SizedBox(height: 20),
+          if (remarks.isEmpty)
+            const Text('No remarks yet.',
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
           for (var i = 0; i < remarks.length; i++)
             _tile(
               first: i == 0,
@@ -325,4 +353,87 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
           ),
         ),
       );
+
+  Future<void> _openAddRemark() async {
+    // Read the cubit now: the new dialog is a separate route and can't see it.
+    final cubit = context.read<OrderDetailsCubit>();
+    final ctrl = TextEditingController();
+    var sending = false;
+    String? error;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setLocal) => AlertDialog(
+          title: const Text('Add remark', style: TextStyle(fontSize: 16)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: ctrl,
+                enabled: !sending,
+                autofocus: true,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  hintText: 'Write your remark',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.small),
+                  ),
+                ),
+              ),
+              if (error != null)
+                Text(error!,
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.cancelled)),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed:
+                  sending ? null : () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: sending
+                  ? null
+                  : () async {
+                      final text = ctrl.text.trim();
+                      if (text.isEmpty) {
+                        setLocal(() => error = 'Please enter a remark.');
+                        return;
+                      }
+                      setLocal(() {
+                        sending = true;
+                        error = null;
+                      });
+                      try {
+                        await cubit.addRemark(text);
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop();
+                        }
+                      } catch (e) {
+                        setLocal(() {
+                          sending = false;
+                          error = e is AppException
+                              ? e.message
+                              : 'Could not add the remark.';
+                        });
+                      }
+                    },
+              child: sending
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+  }
 }
