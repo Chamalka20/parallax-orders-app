@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
 import 'package:parallax_orders/core/widgets/app_drawer.dart';
+import 'package:parallax_orders/core/widgets/app_top_bar.dart';
 import '../../../../core/widgets/powered_by_footer.dart';
 
 class StatusStat {
@@ -77,12 +78,7 @@ class _StatusStatisticsPageState extends State<StatusStatisticsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const AppDrawer(),
-      appBar: AppBar(
-        actions: [
-          IconButton(
-              icon: const Icon(Icons.notifications_none), onPressed: () {}),
-        ],
-      ),
+      appBar: const AppTopBar(title: ''),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

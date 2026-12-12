@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
+import 'package:parallax_orders/core/widgets/app_top_bar.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/powered_by_footer.dart';
 
@@ -66,13 +67,7 @@ class MyOrdersPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const AppDrawer(),
-      appBar: AppBar(
-        title: const Text('My Orders'),
-        actions: [
-          IconButton(
-              icon: const Icon(Icons.notifications_none), onPressed: () {}),
-        ],
-      ),
+      appBar: const AppTopBar(title: 'My Orders'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -87,7 +82,6 @@ class MyOrdersPage extends StatelessWidget {
               for (final s in _stats)
                 OrderStatTile(
                   stat: s,
-                  // The /orders route comes with the orders list page.
                   onTap: () => context.push(s.status == null
                       ? '/orders'
                       : '/orders?status=${s.status}'),
