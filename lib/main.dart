@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:parallax_orders/core/notifications/notification_service.dart';
 import 'package:parallax_orders/firebase_options.dart';
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
@@ -12,7 +14,9 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await setupDi();
+  await NotificationService.init();
   runApp(const ParallaxOrdersApp());
 }
 
@@ -26,6 +30,7 @@ class ParallaxOrdersApp extends StatelessWidget {
       child: MaterialApp.router(
         title: 'Parallax Orders',
         debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: rootMessengerKey,
         theme: AppTheme.light,
         routerConfig: appRouter,
       ),
