@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
 import 'package:parallax_orders/core/widgets/app_drawer.dart';
 import 'package:parallax_orders/core/widgets/app_top_bar.dart';
+import 'package:parallax_orders/core/widgets/view_state_builder.dart';
+import 'package:parallax_orders/features/dashboard/domain/status_statistic.dart';
+import 'package:parallax_orders/features/dashboard/presentation/bloc/status_stats_cubit.dart';
 import '../../../../core/widgets/powered_by_footer.dart';
 
 class StatusStat {
@@ -23,44 +27,25 @@ class StatusStat {
   final String ratio;
 }
 
-const _stats = [
-  StatusStat(
-      title: 'Pickup Rider Assigned',
-      icon: 'ic_pickup_rider',
-      orders: '76',
-      charge: '50371.50',
-      ratio: '67%'),
-  StatusStat(
-      title: 'Picked Up',
-      icon: 'ic_pick_up',
-      orders: '0',
-      charge: '0.00',
-      ratio: '0%'),
-  StatusStat(
-      title: 'Confirmed',
-      icon: 'ic_confirmed',
-      orders: '0',
-      charge: '0.00',
-      ratio: '0%'),
-  StatusStat(
-      title: 'Cancelled',
-      icon: 'ic_status_pie',
-      orders: '0',
-      charge: '0.00',
-      ratio: '0%'),
-  StatusStat(
-      title: 'Delivered',
-      icon: 'ic_delivered',
-      orders: '0',
-      charge: '0.00',
-      ratio: '0%'),
-  StatusStat(
-      title: 'Partially Delivered',
-      icon: 'ic_partially',
-      orders: '0',
-      charge: '0.00',
-      ratio: '0%'),
-];
+const _meta = {
+  'pickup_rider_assigned': ('Pickup Rider Assigned', 'ic_pickup_rider'),
+  'picked_up': ('Picked Up', 'ic_pick_up'),
+  'confirmed': ('Confirmed', 'ic_confirmed'),
+  'cancelled': ('Cancelled', 'ic_status_pie'),
+  'delivered': ('Delivered', 'ic_delivered'),
+  'partially_delivered': ('Partially Delivered', 'ic_partially'),
+};
+
+StatusStat _toUi(StatusStatistic s) {
+  final (title, icon) = _meta[s.status] ?? (s.status, 'ic_status_pie');
+  return StatusStat(
+    title: title,
+    icon: icon,
+    orders: '${s.orders}',
+    charge: s.charge.toStringAsFixed(2),
+    ratio: s.ratio % 1 == 0 ? '${s.ratio.toInt()}%' : '${s.ratio}%',
+  );
+}
 
 class StatusStatisticsPage extends StatefulWidget {
   const StatusStatisticsPage({super.key});
@@ -79,47 +64,63 @@ class _StatusStatisticsPageState extends State<StatusStatisticsPage> {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: const AppTopBar(title: ''),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          Row(
-            children: [
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-                onPressed: () => context.pop(),
-              ),
-              const Text('Status Statistics',
-                  style: TextStyle(
-                      fontSize: 16,
-                      color: AppColors.textDark,
-                      fontWeight: FontWeight.w500)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          for (var i = 0; i < _stats.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: StatusCard(
-                stat: _stats[i],
-                expanded: _expanded == i,
-                onTap: () => _toggle(i),
-              ),
-            ),
-          Center(
-            child: TextButton(
-              onPressed: () {},
-              child: const Column(
-                children: [
-                  Text('see more', style: TextStyle(color: AppColors.link)),
-                  Icon(Icons.keyboard_arrow_down,
-                      size: 18, color: AppColors.link),
-                ],
-              ),
+          // Stays visible while loading, so the back arrow always works.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Row(
+              children: [
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+                  onPressed: () => context.pop(),
+                ),
+                const Text('Status Statistics',
+                    style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.textDark,
+                        fontWeight: FontWeight.w500)),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          const PoweredByFooter(),
+          Expanded(
+            child: ViewStateBuilder<StatusStatsCubit, List<StatusStatistic>>(
+              onRetry: () => context.read<StatusStatsCubit>().load(),
+              builder: (context, data) {
+                final stats = data.map(_toUi).toList();
+                return ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    for (var i = 0; i < stats.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: StatusCard(
+                          stat: stats[i],
+                          expanded: _expanded == i,
+                          onTap: () => _toggle(i),
+                        ),
+                      ),
+                    Center(
+                      child: TextButton(
+                        onPressed: () {},
+                        child: const Column(
+                          children: [
+                            Text('see more',
+                                style: TextStyle(color: AppColors.link)),
+                            Icon(Icons.keyboard_arrow_down,
+                                size: 18, color: AppColors.link),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const PoweredByFooter(),
+                  ],
+                );
+              },
+            ),
+          ),
         ],
       ),
     );

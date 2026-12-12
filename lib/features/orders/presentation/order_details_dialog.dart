@@ -1,101 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:parallax_orders/core/di/injection.dart';
+import 'package:parallax_orders/core/state/view_state.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
+import 'package:parallax_orders/core/widgets/user_avatar.dart';
+import 'package:parallax_orders/features/orders/domain/order_details.dart';
+import 'package:parallax_orders/features/orders/presentation/bloc/order_details_cubit.dart';
 import 'package:timeline_tile/timeline_tile.dart';
-
-import '../../../core/theme/app_theme.dart';
 
 // ---------------------------------------------------------------- models
 
-class HistoryEntry {
-  const HistoryEntry(this.title, this.subtitle, this.users);
-  final String title;
-  final String subtitle;
-  final List<String> users;
-}
-
-class RemarkEntry {
-  const RemarkEntry(this.remarkedBy, this.remark, this.date, this.readBy);
-  final String remarkedBy;
-  final String remark;
-  final String date;
-  final int readBy;
-}
-
-class OrderDetails {
-  const OrderDetails({
-    required this.id,
-    required this.summary,
-    required this.merchant,
-    required this.customer,
-    required this.orderHistory,
-    required this.invoiceHistory,
-    required this.remarks,
-  });
-
-  final String id;
-  final List<String> summary; // COD, weight, created on
-  final List<String> merchant;
-  final List<String> customer;
-  final List<HistoryEntry> orderHistory;
-  final List<HistoryEntry> invoiceHistory;
-  final List<RemarkEntry> remarks;
-
-  // TODO: replace with the response of GET /orders/{id}.
-  factory OrderDetails.demo(String id) => OrderDetails(
-        id: id,
-        summary: const [
-          'COD: Rs.250',
-          'Weight: 1kg',
-          'Created on: 02/06/2023 14:49',
-        ],
-        merchant: const [
-          'Iphone Store',
-          'MC-0002',
-          'Pickup Address: 280, Duplication Road, Colombo',
-          'Origin City: Nugegoda',
-          'Origin Warehouse: Trans Express',
-        ],
-        customer: const [
-          'Mr. john Deo',
-          'Nugegoda',
-          'john@gmail.com',
-          '0777678340',
-          'Destination City: Colombo 01',
-          'Destination Warehouse: Trans Express',
-        ],
-        orderHistory: const [
-          HistoryEntry(
-              'DELIVERED',
-              'Collected COD Rs. 250.00. Rider: Test 09 Rider',
-              ['Demo Admin', 'Super Admin']),
-          HistoryEntry(
-              'ASSIGNED TO DESTINATION RIDER',
-              'Collected COD Rs. 250.00. Rider: Test 09 Rider',
-              ['Demo Admin', 'Super Admin']),
-          HistoryEntry(
-              'RECEIVED TO ORIGIN WAREHOUSE',
-              'Collected COD Rs. 250.00. Rider: Test 09 Rider',
-              ['Demo Admin', 'Super Admin']),
-        ],
-        invoiceHistory: const [
-          HistoryEntry('Approved', 'LKR 804', ['Demo Admin', 'Super Admin']),
-          HistoryEntry('Deposited', 'LKR 804', ['Demo Admin', 'Super Admin']),
-          HistoryEntry('Pending', 'LKR 804', ['Demo Admin', 'Super Admin']),
-        ],
-        remarks: const [
-          RemarkEntry('Mr. John Deo', 'Stock sold out', '08/06/2023 20:28', 1),
-          RemarkEntry('Mr. Emma Deo', 'Stock sold out', '04/06/2023 20:28', 2),
-        ],
-      );
-}
-
 // ---------------------------------------------------------------- dialog
 
-Future<void> showOrderDetailsDialog(BuildContext context, OrderDetails order) =>
+Future<void> showOrderDetailsDialog(BuildContext context, String orderId) =>
     showDialog(
       context: context,
-      builder: (_) => OrderDetailsDialog(order: order),
+      builder: (_) => BlocProvider(
+        create: (_) => sl<OrderDetailsCubit>(param1: orderId)..load(),
+        child: const _OrderDetailsLoader(),
+      ),
     );
+
+class _OrderDetailsLoader extends StatelessWidget {
+  const _OrderDetailsLoader();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<OrderDetailsCubit, ViewState<OrderDetails>>(
+        builder: (context, state) => switch (state) {
+          ViewLoaded<OrderDetails>(:final data) =>
+            OrderDetailsDialog(order: data),
+          ViewFailure<OrderDetails>(:final message) => AlertDialog(
+              content: Text(message),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Close'),
+                ),
+                TextButton(
+                  onPressed: () => context.read<OrderDetailsCubit>().load(),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ViewLoading<OrderDetails>() => const Dialog(
+              child: SizedBox(
+                height: 120,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ),
+        },
+      );
+}
 
 class OrderDetailsDialog extends StatefulWidget {
   const OrderDetailsDialog({super.key, required this.order});
@@ -174,16 +130,16 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
                                         fontWeight: FontWeight.w600)),
                               ),
                               const SizedBox(height: 6),
-                              ..._lines(o.summary),
+                              ..._lines(o.summaryLines),
                             ],
                           ),
                         ],
                       ),
                     ),
-                    _tile(child: _section('Merchant Details', o.merchant)),
+                    _tile(child: _section('Merchant Details', o.merchantLines)),
                     _tile(
                         last: true,
-                        child: _section('Customer Details', o.customer)),
+                        child: _section('Customer Details', o.customerLines)),
                     const SizedBox(height: 12),
                     // Tab bar
                     Row(
@@ -303,12 +259,7 @@ class _OrderDetailsDialogState extends State<OrderDetailsDialog> {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const CircleAvatar(
-                          radius: 12,
-                          backgroundColor: AppColors.tileBackground,
-                          child: Icon(Icons.person,
-                              size: 14, color: AppColors.primaryLight),
-                        ),
+                        UserAvatar(url: entries[i].avatarUrl),
                         const SizedBox(width: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

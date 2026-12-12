@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
+import 'package:parallax_orders/core/utils/formatters.dart';
 import 'package:parallax_orders/core/widgets/app_drawer.dart';
 import 'package:parallax_orders/core/widgets/powered_by_footer.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parallax_orders/core/widgets/view_state_builder.dart';
+import 'package:parallax_orders/features/dashboard/domain/dashboard_stats.dart';
+import 'package:parallax_orders/features/dashboard/presentation/bloc/dashboard_cubit.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -31,31 +36,40 @@ class _DashboardPageState extends State<DashboardPage> {
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const StatsSection(
-              title: 'Orders Statistics',
-              items: [
-                StatItem('orders', '3.1k', 'Orders\nCount'),
-                StatItem('delivery', '4.8k', 'Total\nDelivery\nCharge'),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const StatsSection(
-              title: 'Finance Statistics',
-              items: [
-                StatItem('invoice', '234.1k', 'Invoice\nvalue'),
-                StatItem('pending', '122.3k', 'Pending\nInvoice'),
-                StatItem('paid', '678.7k', 'Paid\nInvoice\nvalue'),
-                StatItem('approved', '101.1k', 'Approved\nInvoice'),
-              ],
-            ),
-            const SizedBox(height: 16),
-            StatusCard(onShowDetails: () => context.push('/status-statistics')),
-            const SizedBox(height: 32),
-            const PoweredByFooter(),
-          ],
+        child: ViewStateBuilder<DashboardCubit, DashboardStats>(
+          onRetry: () => context.read<DashboardCubit>().load(),
+          builder: (context, s) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              StatsSection(
+                title: 'Orders Statistics',
+                items: [
+                  StatItem('orders', compact(s.ordersCount), 'Orders\nCount'),
+                  StatItem('delivery', compact(s.deliveryCharge),
+                      'Total\nDelivery\nCharge'),
+                ],
+              ),
+              const SizedBox(height: 16),
+              StatsSection(
+                title: 'Finance Statistics',
+                items: [
+                  StatItem(
+                      'invoice', compact(s.invoiceValue), 'Invoice\nvalue'),
+                  StatItem(
+                      'pending', compact(s.pendingInvoice), 'Pending\nInvoice'),
+                  StatItem('paid', compact(s.paidInvoiceValue),
+                      'Paid\nInvoice\nvalue'),
+                  StatItem('approved', compact(s.approvedInvoice),
+                      'Approved\nInvoice'),
+                ],
+              ),
+              const SizedBox(height: 16),
+              StatusCard(
+                  onShowDetails: () => context.push('/status-statistics')),
+              const SizedBox(height: 32),
+              const PoweredByFooter(),
+            ],
+          ),
         ),
       ),
     );

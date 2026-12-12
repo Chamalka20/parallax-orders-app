@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
+import 'package:parallax_orders/core/utils/formatters.dart';
 import 'package:parallax_orders/core/widgets/app_top_bar.dart';
+import 'package:parallax_orders/core/widgets/view_state_builder.dart';
+import 'package:parallax_orders/features/orders/domain/order_summary.dart';
+import 'package:parallax_orders/features/orders/presentation/bloc/orders_summary_cubit.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/powered_by_footer.dart';
 
@@ -22,43 +27,28 @@ class OrderStat {
   final bool horizontal;
 }
 
-const _stats = [
-  OrderStat(
-      label: 'All Orders', value: '3.1k', icon: 'orders', horizontal: true),
-  OrderStat(
-      label: 'Draft',
-      value: '3.1k',
-      icon: 'delivery',
-      status: 'draft',
-      horizontal: true),
-  OrderStat(
-      label: 'Confirmed',
-      value: '234.1k',
-      icon: 'invoice',
-      status: 'confirmed'),
-  OrderStat(
-      label: 'Cancelled',
-      value: '122.3k',
-      icon: 'pending',
-      status: 'cancelled'),
-  OrderStat(
-      label: 'Delivered', value: '678.7k', icon: 'paid', status: 'delivered'),
-  OrderStat(
-      label: 'Partially Delivered',
-      value: '101.1k',
-      icon: 'approved',
-      status: 'partially_delivered'),
-  OrderStat(
-      label: 'Rescheduled',
-      value: '678.7k',
-      icon: 'paid',
-      status: 'rescheduled'),
-  OrderStat(
-      label: 'Failed To Deliver',
-      value: '101.1k',
-      icon: 'approved',
-      status: 'failed_to_deliver'),
-];
+const _meta = {
+  'all': ('All Orders', 'orders', true),
+  'draft': ('Draft', 'delivery', true),
+  'confirmed': ('Confirmed', 'invoice', false),
+  'cancelled': ('Cancelled', 'pending', false),
+  'delivered': ('Delivered', 'paid', false),
+  'partially_delivered': ('Partially Delivered', 'approved', false),
+  'rescheduled': ('Rescheduled', 'paid', false),
+  'failed_to_deliver': ('Failed To Deliver', 'approved', false),
+};
+
+OrderStat _toUi(OrderCount c) {
+  final (label, icon, horizontal) =
+      _meta[c.status] ?? (c.status, 'orders', false);
+  return OrderStat(
+    label: label,
+    icon: icon,
+    horizontal: horizontal,
+    value: compact(c.count),
+    status: c.status == 'all' ? null : c.status,
+  );
+}
 
 class MyOrdersPage extends StatelessWidget {
   const MyOrdersPage({super.key});
@@ -68,29 +58,35 @@ class MyOrdersPage extends StatelessWidget {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: const AppTopBar(title: 'My Orders'),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          GridView.count(
-            crossAxisCount: 2,
-            crossAxisSpacing: 19,
-            mainAxisSpacing: 15,
-            childAspectRatio: 0.85,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+      body: ViewStateBuilder<OrdersSummaryCubit, List<OrderCount>>(
+        onRetry: () => context.read<OrdersSummaryCubit>().load(),
+        builder: (context, data) {
+          final stats = data.map(_toUi).toList();
+          return ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              for (final s in _stats)
-                OrderStatTile(
-                  stat: s,
-                  onTap: () => context.push(s.status == null
-                      ? '/orders'
-                      : '/orders?status=${s.status}'),
-                ),
+              GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 19,
+                mainAxisSpacing: 15,
+                childAspectRatio: 0.85,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  for (final s in stats)
+                    OrderStatTile(
+                      stat: s,
+                      onTap: () => context.push(s.status == null
+                          ? '/orders'
+                          : '/orders?status=${s.status}'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              const PoweredByFooter(),
             ],
-          ),
-          const SizedBox(height: 32),
-          const PoweredByFooter(),
-        ],
+          );
+        },
       ),
     );
   }

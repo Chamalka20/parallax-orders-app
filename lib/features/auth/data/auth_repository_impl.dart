@@ -23,6 +23,7 @@ class AuthRepositoryImpl implements AuthRepository {
         'email': email,
         'password': password,
       });
+
       final data = res.data as Map<String, dynamic>;
       final user = data['user'] as Map<String, dynamic>;
       final session = AuthSession(

@@ -1,27 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
 import 'package:parallax_orders/core/widgets/app_top_bar.dart';
+import 'package:parallax_orders/core/widgets/view_state_builder.dart';
+import 'package:parallax_orders/features/orders/domain/order_summary.dart';
+import 'package:parallax_orders/features/orders/presentation/bloc/orders_list_cubit.dart';
 import 'package:parallax_orders/features/orders/presentation/order_details_dialog.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/powered_by_footer.dart';
-
-class OrderSummary {
-  const OrderSummary(this.id, this.status);
-  final String id;
-  final String status;
-}
-
-const _orders = [
-  OrderSummary('CFC0060300', 'confirmed'),
-  OrderSummary('CFC0060301', 'cancelled'),
-  OrderSummary('CFC0060302', 'delivered'),
-  OrderSummary('CFC0060303', 'confirmed'),
-  OrderSummary('CFC0060304', 'cancelled'),
-  OrderSummary('CFC0060305', 'delivered'),
-  OrderSummary('CFC0060306', 'confirmed'),
-];
 
 class OrdersListPage extends StatelessWidget {
   const OrdersListPage({super.key, this.status});
@@ -30,10 +18,6 @@ class OrdersListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final orders = status == null
-        ? _orders
-        : _orders.where((o) => o.status == status).toList();
-
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: const AppTopBar(title: 'My Orders'),
@@ -67,16 +51,19 @@ class OrdersListPage extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: orders.isEmpty
-                ? const Center(
-                    child: Text('No orders found',
-                        style: TextStyle(color: AppColors.textMuted)))
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    itemCount: orders.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) => OrderTile(order: orders[i]),
-                  ),
+            child: ViewStateBuilder<OrdersListCubit, List<OrderSummary>>(
+              onRetry: () => context.read<OrdersListCubit>().load(),
+              builder: (context, orders) => orders.isEmpty
+                  ? const Center(
+                      child: Text('No orders found',
+                          style: TextStyle(color: AppColors.textMuted)))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      itemCount: orders.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (_, i) => OrderTile(order: orders[i]),
+                    ),
+            ),
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
@@ -111,8 +98,7 @@ class OrderTile extends StatelessWidget {
         boxShadow: const [cardboxShadow],
       ),
       child: InkWell(
-        onTap: () =>
-            showOrderDetailsDialog(context, OrderDetails.demo(order.id)),
+        onTap: () => showOrderDetailsDialog(context, order.id),
         child: Padding(
           padding: const EdgeInsets.only(left: 12, right: 4, top: 3, bottom: 3),
           child: SizedBox(

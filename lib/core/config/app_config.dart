@@ -1,6 +1,6 @@
 /// Central place for environment configuration.
 class AppConfig {
-  /// Replace with your Postman Mock Server URL (see README).
-  static const String baseUrl = 'https://YOUR-MOCK-ID.mock.pstmn.io';
+  static const String baseUrl =
+      'https://6746f4f2-edb3-4845-ab51-042e658f1d4f.mock.pstmn.io';
   static const String poweredBy = 'Powered by curfox.lk';
 }
