@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
 import 'package:parallax_orders/core/widgets/app_top_bar.dart';
+import 'package:parallax_orders/features/orders/presentation/order_details_dialog.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/powered_by_footer.dart';
 
@@ -109,29 +110,33 @@ class OrderTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [cardboxShadow],
       ),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 12, right: 4, top: 3, bottom: 3),
-        child: SizedBox(
-          height: 44,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(order.id,
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.textMuted3)),
-              ),
-              StatusChip(status: order.status),
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert,
-                    size: 18, color: AppColors.textDark),
-                padding: EdgeInsets.zero,
-                onSelected: (value) {},
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'remarks', child: Text('Remarks')),
-                  PopupMenuItem(value: 'track', child: Text('Track order')),
-                ],
-              ),
-            ],
+      child: InkWell(
+        onTap: () =>
+            showOrderDetailsDialog(context, OrderDetails.demo(order.id)),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 4, top: 3, bottom: 3),
+          child: SizedBox(
+            height: 44,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(order.id,
+                      style: const TextStyle(
+                          fontSize: 14, color: AppColors.textMuted3)),
+                ),
+                StatusChip(status: order.status),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert,
+                      size: 18, color: AppColors.textDark),
+                  padding: EdgeInsets.zero,
+                  onSelected: (value) {},
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'remarks', child: Text('Remarks')),
+                    PopupMenuItem(value: 'track', child: Text('Track order')),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
