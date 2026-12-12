@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
+import 'package:parallax_orders/core/widgets/app_drawer.dart';
 import 'package:parallax_orders/core/widgets/powered_by_footer.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,15 +16,12 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const AppDrawer(),
       appBar: AppBar(
         centerTitle: true,
         title: const Text(
           'Dashboard',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: () {},
         ),
         actions: [
           IconButton(
