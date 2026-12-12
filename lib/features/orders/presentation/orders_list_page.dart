@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:go_router/go_router.dart';
+import 'package:parallax_orders/core/state/view_state.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
 import 'package:parallax_orders/core/widgets/app_top_bar.dart';
 import 'package:parallax_orders/core/widgets/view_state_builder.dart';
+import 'package:parallax_orders/features/orders/data/orders_excel_exporter.dart';
+import 'package:parallax_orders/features/orders/data/orders_export_archive.dart';
 import 'package:parallax_orders/features/orders/domain/order_summary.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/orders_list_cubit.dart';
 import 'package:parallax_orders/features/orders/presentation/order_details_dialog.dart';
@@ -15,6 +19,37 @@ class OrdersListPage extends StatelessWidget {
   const OrdersListPage({super.key, this.status});
 
   final String? status;
+
+  Future<void> _download(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final state = context.read<OrdersListCubit>().state;
+
+    if (state is! ViewLoaded<List<OrderSummary>> || state.data.isEmpty) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('No orders to download.')));
+      return;
+    }
+
+    try {
+      final file = const OrdersExcelExporter()
+          .export(state.data, title: _titleFor(status));
+
+      // Opens the system "Save as" dialog; returns null if the user cancels.
+      final saved = await FlutterFileDialog.saveFile(
+        params: SaveFileDialogParams(data: file.bytes, fileName: file.name),
+      );
+
+      if (saved != null) {
+        messenger.showSnackBar(SnackBar(content: Text('Saved ${file.name}')));
+        const OrdersExportArchive()
+            .save(file, title: _titleFor(status), rows: state.data.length)
+            .catchError((_) {});
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('Could not save the Excel file.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +80,7 @@ class OrdersListPage extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.file_download_outlined,
                       color: AppColors.textMuted),
-                  onPressed: () {},
+                  onPressed: () => _download(context),
                 ),
               ],
             ),

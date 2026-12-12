@@ -16,7 +16,11 @@ dependencies:
   go_router: ^14.2.0
   flutter_secure_storage: ^9.2.2
   timeline_tile: ^2.0.0
-
+  excel: ^4.0.6
+  cloud_firestore: ^7.2.0
+  flutter_file_dialog: ^3.3.6
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

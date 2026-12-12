@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "720290634380",
+    "project_id": "parallax-orders",
+    "storage_bucket": "parallax-orders.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720290634380:android:a4a70eed8b05623d09b9a9",
+        "android_client_info": {
+          "package_name": "com.example.parallax_orders"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9a7-jJem_78DpMXCLgFfDTUOr7_XX0gk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
