@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:parallax_orders/core/theme/app_colors.dart';
 import 'package:parallax_orders/core/theme/app_theme.dart';
 import 'package:parallax_orders/core/widgets/powered_by_footer.dart';
+import 'package:go_router/go_router.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -53,7 +54,7 @@ class _DashboardPageState extends State<DashboardPage> {
               ],
             ),
             const SizedBox(height: 16),
-            StatusCard(onShowDetails: () {}),
+            StatusCard(onShowDetails: () => context.push('/status-statistics')),
             const SizedBox(height: 32),
             const PoweredByFooter(),
           ],

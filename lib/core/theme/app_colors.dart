@@ -12,6 +12,7 @@ class AppColors {
   static const Color textLight = Color(0xFF979797);
   static const Color link = Color(0xFF6ACCF5);
   static const Color buttonShadow = Color(0x937E72F2);
+  static const Color tileBackground = Color(0xFFECF7FE);
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.centerLeft,
@@ -29,6 +30,6 @@ class AppColors {
 }
 
 class AppRadius {
-  static const double small = 8; // login button, orders/finance cards
-  static const double large = 16; // status cards, order tiles, dialogs
+  static const double small = 8;
+  static const double large = 16;
 }

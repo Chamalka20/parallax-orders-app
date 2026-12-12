@@ -4,6 +4,7 @@ import 'package:parallax_orders/core/di/injection.dart';
 import 'package:parallax_orders/features/auth/domain/auth_repository.dart';
 import 'package:parallax_orders/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:parallax_orders/features/dashboard/presentation/dashboard_page.dart';
+import 'package:parallax_orders/features/dashboard/presentation/status_statistics_page.dart';
 import '../../features/auth/presentation/bloc/forgot_password_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/splash/presentation/splash_page.dart';
@@ -14,6 +15,10 @@ final appRouter = GoRouter(
     GoRoute(path: '/', builder: (_, __) => const SplashPage()),
     GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
     GoRoute(path: '/dashboard', builder: (_, __) => const DashboardPage()),
+    GoRoute(
+      path: '/status-statistics',
+      builder: (_, __) => const StatusStatisticsPage(),
+    ),
     GoRoute(
       path: '/forgot-password',
       builder: (_, __) => BlocProvider(
