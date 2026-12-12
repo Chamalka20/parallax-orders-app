@@ -150,7 +150,11 @@ class OrderTile extends StatelessWidget {
                   icon: const Icon(Icons.more_vert,
                       size: 18, color: AppColors.textDark),
                   padding: EdgeInsets.zero,
-                  onSelected: (value) {},
+                  onSelected: (value) {
+                    if (value == 'track') {
+                      context.push('/orders/${order.id}/track');
+                    }
+                  },
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: 'remarks', child: Text('Remarks')),
                     PopupMenuItem(value: 'track', child: Text('Track order')),

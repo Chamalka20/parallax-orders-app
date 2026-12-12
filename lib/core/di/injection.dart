@@ -10,6 +10,7 @@ import 'package:parallax_orders/features/orders/domain/orders_repository.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/order_details_cubit.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/orders_list_cubit.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/orders_summary_cubit.dart';
+import 'package:parallax_orders/features/orders/presentation/bloc/tracking_cubit.dart';
 import '../../features/auth/data/auth_repository_impl.dart';
 import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -46,5 +47,8 @@ Future<void> setupDi() async {
   );
   sl.registerFactoryParam<OrderDetailsCubit, String, void>(
     (orderId, _) => OrderDetailsCubit(sl<OrdersRepository>(), orderId),
+  );
+  sl.registerFactoryParam<TrackingCubit, String, void>(
+    (orderId, _) => TrackingCubit(sl<OrdersRepository>(), orderId),
   );
 }

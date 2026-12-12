@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:parallax_orders/features/orders/domain/order_tracking.dart';
 
 import '../../../core/network/guarded_call.dart';
 import '../domain/order_details.dart';
@@ -30,9 +31,10 @@ class OrdersRepositoryImpl implements OrdersRepository {
   @override
   Future<OrderDetails> getOrderDetails(String id) => guarded(() async {
         // Both requests run at the same time.
-        final (details, remarks) =
-            await (_dio.get('/orders/$id'), _dio.get('/orders/$id/remarks'))
-                .wait;
+        final (details, remarks) = await (
+          _dio.get('/orders/$id'),
+          _dio.get('/orders/$id/remarks')
+        ).wait;
         return OrderDetails.fromJson(
           details.data as Map<String, dynamic>,
           _rows(remarks.data).map(RemarkEntry.fromJson).toList(),
@@ -45,5 +47,11 @@ class OrdersRepositoryImpl implements OrdersRepository {
         final res = await _dio
             .post('/orders/$orderId/remarks', data: {'remark': remark});
         return RemarkEntry.fromJson(res.data as Map<String, dynamic>);
+      });
+
+  @override
+  Future<TrackingInfo> getTracking(String orderId) => guarded(() async {
+        final res = await _dio.get('/orders/$orderId/tracking');
+        return TrackingInfo.fromJson(res.data as Map<String, dynamic>);
       });
 }

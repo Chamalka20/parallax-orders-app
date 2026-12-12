@@ -9,7 +9,9 @@ import 'package:parallax_orders/features/dashboard/presentation/dashboard_page.d
 import 'package:parallax_orders/features/dashboard/presentation/status_statistics_page.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/orders_list_cubit.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/orders_summary_cubit.dart';
+import 'package:parallax_orders/features/orders/presentation/bloc/tracking_cubit.dart';
 import 'package:parallax_orders/features/orders/presentation/my_orders_page.dart';
+import 'package:parallax_orders/features/orders/presentation/order_tracking_page.dart';
 import 'package:parallax_orders/features/orders/presentation/orders_list_page.dart';
 import '../../features/auth/presentation/bloc/forgot_password_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -51,6 +53,15 @@ final appRouter = GoRouter(
         );
       },
     ),
+    GoRoute(
+        path: '/orders/:id/track',
+        builder: (_, state) {
+          final id = state.pathParameters['id']!;
+          return BlocProvider(
+            create: (_) => sl<TrackingCubit>(param1: id)..load(),
+            child: OrderTrackingPage(orderId: id),
+          );
+        }),
     GoRoute(
       path: '/forgot-password',
       builder: (_, __) => BlocProvider(
