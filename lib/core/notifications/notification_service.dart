@@ -1,14 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../firebase_options.dart';
-// TODO: adjust this path to where your appRouter lives.
 import '../router/app_router.dart';
-
-/// Lets the service show a message while the app is open.
-/// Pass it to MaterialApp.router(scaffoldMessengerKey: rootMessengerKey).
-final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 /// Runs when a message arrives while the app is closed or in the background.
 /// Messages that carry a `notification` part are shown by Android itself,
@@ -21,10 +17,21 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 /// Push notifications for order status changes (Firebase Cloud Messaging).
 ///
 /// The app subscribes to the "orders" topic. A message with the data
-/// {orderId, status} sent to that topic is shown as a notification, and
-/// tapping it opens the tracking screen of that order.
+/// {orderId, status} sent to that topic is shown as a system notification
+/// (also while the app is open), and tapping it opens the tracking screen
+/// of that order.
 class NotificationService {
   static const _topic = 'orders';
+
+  // Must match android.notification.channelId in send_status_update.js.
+  static const _channel = AndroidNotificationChannel(
+    'order_updates',
+    'Order updates',
+    description: 'Tells you when an order changes status',
+    importance: Importance.high,
+  );
+
+  static final _local = FlutterLocalNotificationsPlugin();
 
   static Future<void> init() async {
     try {
@@ -35,18 +42,33 @@ class NotificationService {
       await fcm.subscribeToTopic(_topic);
       debugPrint('FCM token: ${await fcm.getToken()}');
 
-      // App is open: show a banner. (Android does not show a system
-      // notification for messages that arrive while the app is in front.)
-      FirebaseMessaging.onMessage.listen(_onForeground);
+      // Local notifications are used to show a system notification while
+      // the app is open (Android does not do that by itself).
+      await _local.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        ),
+        onDidReceiveNotificationResponse: (response) =>
+            _openOrder(response.payload),
+      );
+      await _local
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(_channel);
+
+      // App is open.
+      FirebaseMessaging.onMessage.listen(_showWhileOpen);
 
       // App was in the background and the user tapped the notification.
-      FirebaseMessaging.onMessageOpenedApp.listen(_open);
+      FirebaseMessaging.onMessageOpenedApp
+          .listen((m) => _openOrder(m.data['orderId']));
 
       // App was closed and the user tapped the notification to start it.
       final initial = await fcm.getInitialMessage();
       if (initial != null) {
         // Wait so the splash screen can finish before we navigate.
-        Future.delayed(const Duration(seconds: 3), () => _open(initial));
+        Future.delayed(const Duration(seconds: 3),
+            () => _openOrder(initial.data['orderId']));
       }
     } catch (e) {
       // Push is a bonus: never stop the app from starting because of it.
@@ -54,27 +76,28 @@ class NotificationService {
     }
   }
 
-  static void _onForeground(RemoteMessage message) {
-    print(message.notification?.title);
+  static Future<void> _showWhileOpen(RemoteMessage message) async {
     final n = message.notification;
-    rootMessengerKey.currentState
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 6),
-          content: Text(n == null
-              ? 'An order was updated.'
-              : '${n.title ?? ''}\n${n.body ?? ''}'.trim()),
-          action: SnackBarAction(
-            label: 'View',
-            onPressed: () => _open(message),
-          ),
+    if (n == null) return;
+
+    await _local.show(
+      message.hashCode,
+      n.title,
+      n.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel.id,
+          _channel.name,
+          channelDescription: _channel.description,
+          importance: Importance.high,
+          priority: Priority.high,
         ),
-      );
+      ),
+      payload: message.data['orderId'] as String?,
+    );
   }
 
-  static void _open(RemoteMessage message) {
-    final orderId = message.data['orderId'];
+  static void _openOrder(String? orderId) {
     if (orderId != null) appRouter.push('/orders/$orderId/track');
   }
 }

@@ -30,7 +30,6 @@ class ParallaxOrdersApp extends StatelessWidget {
       child: MaterialApp.router(
         title: 'Parallax Orders',
         debugShowCheckedModeBanner: false,
-        scaffoldMessengerKey: rootMessengerKey,
         theme: AppTheme.light,
         routerConfig: appRouter,
       ),
