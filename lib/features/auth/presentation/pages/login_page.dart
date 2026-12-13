@@ -18,6 +18,8 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   bool _remember = false;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -26,10 +28,13 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
   void _submit() {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
           LoginSubmitted(_email.text.trim(), _password.text,
@@ -72,6 +77,9 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 80),
                     TextFormField(
                       controller: _email,
+                      focusNode: _emailFocus,
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         prefixIcon: _fieldIcon('assets/images/ic_email.png'),
@@ -87,6 +95,11 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _password,
+                      focusNode: _passwordFocus,
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) {
+                        if (!loading) _submit();
+                      },
                       obscureText: true,
                       decoration: InputDecoration(
                         prefixIcon: _fieldIcon('assets/images/ic_lock.png'),

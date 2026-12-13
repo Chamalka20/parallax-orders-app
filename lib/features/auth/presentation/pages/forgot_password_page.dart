@@ -23,8 +23,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   void _submit() {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-    context.read<ForgotPasswordCubit>().submit(_email.text.trim());
+    final cubit = context.read<ForgotPasswordCubit>();
+    if (cubit.state.status == ForgotStatus.loading) return; // already sending
+    cubit.submit(_email.text.trim());
   }
 
   @override
@@ -67,6 +70,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   const Text('Email', style: TextStyle(fontSize: 13)),
                   TextFormField(
                     controller: _email,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) =>
                         (v == null || !_emailRegex.hasMatch(v.trim()))
