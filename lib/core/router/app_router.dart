@@ -17,11 +17,18 @@ import '../../features/auth/presentation/bloc/forgot_password_cubit.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/splash/presentation/splash_page.dart';
 
+/// App router. Each stateful route wraps its page in a [BlocProvider];
+/// `..load()` creates the Cubit and starts fetching its data.
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
+    // Splash screen (app start)
     GoRoute(path: '/', builder: (_, __) => const SplashPage()),
+
+    // Login screen
     GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
+
+    // Main dashboard
     GoRoute(
       path: '/dashboard',
       builder: (_, __) => BlocProvider(
@@ -29,6 +36,8 @@ final appRouter = GoRouter(
         child: const DashboardPage(),
       ),
     ),
+
+    // Order status statistics
     GoRoute(
       path: '/status-statistics',
       builder: (_, __) => BlocProvider(
@@ -36,6 +45,8 @@ final appRouter = GoRouter(
         child: const StatusStatisticsPage(),
       ),
     ),
+
+    // Summary of the user's orders
     GoRoute(
       path: '/my-orders',
       builder: (_, __) => BlocProvider(
@@ -43,6 +54,8 @@ final appRouter = GoRouter(
         child: const MyOrdersPage(),
       ),
     ),
+
+    // Orders list, optionally filtered: /orders?status=pending
     GoRoute(
       path: '/orders',
       builder: (_, state) {
@@ -53,6 +66,8 @@ final appRouter = GoRouter(
         );
       },
     ),
+
+    // Track a single order: /orders/42/track
     GoRoute(
         path: '/orders/:id/track',
         builder: (_, state) {
@@ -62,6 +77,8 @@ final appRouter = GoRouter(
             child: OrderTrackingPage(orderId: id),
           );
         }),
+
+    // Forgot password screen
     GoRoute(
       path: '/forgot-password',
       builder: (_, __) => BlocProvider(

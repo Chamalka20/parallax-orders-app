@@ -16,10 +16,15 @@ import '../../features/auth/domain/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../network/dio_client.dart';
 
+/// Global service locator instance.
 final sl = GetIt.instance;
 
+/// Registers all dependencies. Call once at app startup, before runApp().
 Future<void> setupDi() async {
+  // Secure storage for the auth token
   sl.registerLazySingleton(() => const FlutterSecureStorage());
+
+  // Shared Dio client; reads the saved token for each request
   sl.registerLazySingleton<Dio>(
     () => createDio(() => sl<FlutterSecureStorage>().read(key: 'auth_token')),
   );
@@ -37,17 +42,22 @@ Future<void> setupDi() async {
   sl.registerFactory(() => DashboardCubit(sl<DashboardRepository>()));
   sl.registerFactory(() => StatusStatsCubit(sl<DashboardRepository>()));
 
-  // // Orders
+  // Orders
   sl.registerLazySingleton<OrdersRepository>(
     () => OrdersRepositoryImpl(sl<Dio>()),
   );
   sl.registerFactory(() => OrdersSummaryCubit(sl<OrdersRepository>()));
+
+  // Parameterized factories: param1 is passed via sl<...>(param1: value)
+  // Orders list, optionally filtered by status
   sl.registerFactoryParam<OrdersListCubit, String?, void>(
     (status, _) => OrdersListCubit(sl<OrdersRepository>(), status: status),
   );
+  // Single order details, by order id
   sl.registerFactoryParam<OrderDetailsCubit, String, void>(
     (orderId, _) => OrderDetailsCubit(sl<OrdersRepository>(), orderId),
   );
+  // Order tracking, by order id
   sl.registerFactoryParam<TrackingCubit, String, void>(
     (orderId, _) => TrackingCubit(sl<OrdersRepository>(), orderId),
   );

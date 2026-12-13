@@ -9,8 +9,6 @@ import 'package:parallax_orders/features/orders/domain/order_details.dart';
 import 'package:parallax_orders/features/orders/presentation/bloc/order_details_cubit.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
-// ---------------------------------------------------------------- models
-
 // ---------------------------------------------------------------- dialog
 // 0 = Order History, 1 = Invoice History, 2 = General Remark
 Future<void> showOrderDetailsDialog(BuildContext context, String orderId,
