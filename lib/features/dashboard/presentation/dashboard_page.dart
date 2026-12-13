@@ -38,37 +38,43 @@ class _DashboardPageState extends State<DashboardPage> {
       body: SafeArea(
         child: ViewStateBuilder<DashboardCubit, DashboardStats>(
           onRetry: () => context.read<DashboardCubit>().load(),
-          builder: (context, s) => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              StatsSection(
-                title: 'Orders Statistics',
-                items: [
-                  StatItem('orders', compact(s.ordersCount), 'Orders\nCount'),
-                  StatItem('delivery', compact(s.deliveryCharge),
-                      'Total\nDelivery\nCharge'),
-                ],
-              ),
-              const SizedBox(height: 16),
-              StatsSection(
-                title: 'Finance Statistics',
-                items: [
-                  StatItem(
-                      'invoice', compact(s.invoiceValue), 'Invoice\nvalue'),
-                  StatItem(
-                      'pending', compact(s.pendingInvoice), 'Pending\nInvoice'),
-                  StatItem('paid', compact(s.paidInvoiceValue),
-                      'Paid\nInvoice\nvalue'),
-                  StatItem('approved', compact(s.approvedInvoice),
-                      'Approved\nInvoice'),
-                ],
-              ),
-              const SizedBox(height: 16),
-              StatusCard(
-                  onShowDetails: () => context.push('/status-statistics')),
-              const SizedBox(height: 32),
-              const PoweredByFooter(),
-            ],
+          builder: (context, s) => RefreshIndicator(
+            // Pull down to reload the dashboard data
+            onRefresh: () => context.read<DashboardCubit>().load(),
+            child: ListView(
+              // Keeps pull-to-refresh working even when content is short
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                StatsSection(
+                  title: 'Orders Statistics',
+                  items: [
+                    StatItem('orders', compact(s.ordersCount), 'Orders\nCount'),
+                    StatItem('delivery', compact(s.deliveryCharge),
+                        'Total\nDelivery\nCharge'),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                StatsSection(
+                  title: 'Finance Statistics',
+                  items: [
+                    StatItem(
+                        'invoice', compact(s.invoiceValue), 'Invoice\nvalue'),
+                    StatItem('pending', compact(s.pendingInvoice),
+                        'Pending\nInvoice'),
+                    StatItem('paid', compact(s.paidInvoiceValue),
+                        'Paid\nInvoice\nvalue'),
+                    StatItem('approved', compact(s.approvedInvoice),
+                        'Approved\nInvoice'),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                StatusCard(
+                    onShowDetails: () => context.push('/status-statistics')),
+                const SizedBox(height: 32),
+                const PoweredByFooter(),
+              ],
+            ),
           ),
         ),
       ),

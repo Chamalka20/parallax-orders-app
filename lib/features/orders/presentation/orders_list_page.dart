@@ -88,16 +88,31 @@ class OrdersListPage extends StatelessWidget {
           Expanded(
             child: ViewStateBuilder<OrdersListCubit, List<OrderSummary>>(
               onRetry: () => context.read<OrdersListCubit>().load(),
-              builder: (context, orders) => orders.isEmpty
-                  ? const Center(
-                      child: Text('No orders found',
-                          style: TextStyle(color: AppColors.textMuted)))
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                      itemCount: orders.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (_, i) => OrderTile(order: orders[i]),
-                    ),
+              builder: (context, orders) => RefreshIndicator(
+                // Pull down to reload the orders list
+                onRefresh: () => context.read<OrdersListCubit>().load(),
+                child: orders.isEmpty
+                    // ListView (not Center) so pull-to-refresh also works
+                    // when the list is empty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [
+                          SizedBox(height: 120),
+                          Center(
+                            child: Text('No orders found',
+                                style: TextStyle(color: AppColors.textMuted)),
+                          ),
+                        ],
+                      )
+                    : ListView.separated(
+                        // Keeps pull-to-refresh working even when content is short
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                        itemCount: orders.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (_, i) => OrderTile(order: orders[i]),
+                      ),
+              ),
             ),
           ),
           const Padding(

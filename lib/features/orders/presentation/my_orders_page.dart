@@ -62,29 +62,35 @@ class MyOrdersPage extends StatelessWidget {
         onRetry: () => context.read<OrdersSummaryCubit>().load(),
         builder: (context, data) {
           final stats = data.map(_toUi).toList();
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 19,
-                mainAxisSpacing: 15,
-                childAspectRatio: 0.85,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (final s in stats)
-                    OrderStatTile(
-                      stat: s,
-                      onTap: () => context.push(s.status == null
-                          ? '/orders'
-                          : '/orders?status=${s.status}'),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 32),
-              const PoweredByFooter(),
-            ],
+          return RefreshIndicator(
+            // Pull down to reload the orders summary
+            onRefresh: () => context.read<OrdersSummaryCubit>().load(),
+            child: ListView(
+              // Keeps pull-to-refresh working even when content is short
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                GridView.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 19,
+                  mainAxisSpacing: 15,
+                  childAspectRatio: 0.85,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    for (final s in stats)
+                      OrderStatTile(
+                        stat: s,
+                        onTap: () => context.push(s.status == null
+                            ? '/orders'
+                            : '/orders?status=${s.status}'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 32),
+                const PoweredByFooter(),
+              ],
+            ),
           );
         },
       ),
